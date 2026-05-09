@@ -1,0 +1,26 @@
+[workspace]
+members = ["crates/secretsniff-core", "crates/secretsniff-py"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Mukunda Katta"]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.75"
+repository = "https://github.com/MukundaKatta/secretsniff"
+homepage = "https://github.com/MukundaKatta/secretsniff"
+documentation = "https://docs.rs/secretsniff-core"
+readme = "README.md"
+keywords = ["secrets", "scanner", "compliance", "security", "git"]
+categories = ["development-tools", "text-processing"]
+
+[workspace.dependencies]
+regex = "1.11"
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+rayon = "1.10"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
