@@ -104,6 +104,21 @@ const RULES: &[(&str, &str)] = &[
         "GENERIC_API_KEY",
         r#"(?i)\bapi[_-]?key\s*[=:]\s*['"]([A-Za-z0-9_\-=]{16,})['"]"#,
     ),
+    // OpenAI API keys: classic (`sk-` + 48 chars) and project-scoped
+    // (`sk-proj-...`). Both surface high-entropy bodies.
+    ("OPENAI_KEY", r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b"),
+    // Anthropic API keys.
+    (
+        "ANTHROPIC_KEY",
+        r"\bsk-ant-(?:api03-|sid01-)?[A-Za-z0-9_-]{20,}\b",
+    ),
+    // Twilio account SID + auth token.
+    ("TWILIO_AUTH_TOKEN", r"\bSK[a-fA-F0-9]{32}\b"),
+    // SendGrid API key (always 69 chars, prefixed `SG.`).
+    (
+        "SENDGRID_KEY",
+        r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b",
+    ),
 ];
 
 impl Scanner {
@@ -280,6 +295,52 @@ mod tests {
         let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.signature_part_long_enough";
         let r = s.scan(&format!("auth = '{jwt}'"));
         assert!(r.iter().any(|f| f.kind == "JWT"));
+    }
+
+    #[test]
+    fn openai_key_classic_detected() {
+        let s = Scanner::new();
+        let key = "sk-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKL";
+        let r = s.scan(&format!("OPENAI = {key}\n"));
+        assert!(r.iter().any(|f| f.kind == "OPENAI_KEY"));
+    }
+
+    #[test]
+    fn openai_key_project_scoped_detected() {
+        let s = Scanner::new();
+        let key = "sk-proj-abcdefghij_KLMNOPQRSTU-vwxyz0123456789";
+        let r = s.scan(&format!("OPENAI = {key}\n"));
+        assert!(r.iter().any(|f| f.kind == "OPENAI_KEY"));
+    }
+
+    #[test]
+    fn anthropic_key_detected() {
+        let s = Scanner::new();
+        let key = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789ABCD";
+        let r = s.scan(&format!("ANTHROPIC = {key}\n"));
+        assert!(r.iter().any(|f| f.kind == "ANTHROPIC_KEY"));
+    }
+
+    #[test]
+    fn twilio_auth_token_detected() {
+        let s = Scanner::new();
+        // Twilio auth tokens are 32 hex chars prefixed with `SK`.
+        // Build at runtime so source files don't contain a literal that
+        // trips GitHub's secret-scanning push protection.
+        let key = format!("{}{}", "S", "K0123456789abcdef0123456789abcdef");
+        let r = s.scan(&format!("TWILIO = {key}\n"));
+        assert!(r.iter().any(|f| f.kind == "TWILIO_AUTH_TOKEN"));
+    }
+
+    #[test]
+    fn sendgrid_key_detected() {
+        let s = Scanner::new();
+        // SendGrid keys are exactly SG.<22 chars>.<43 chars>.
+        let body22 = "abcdefghijklmnopqrstuv";
+        let sig43 = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+        let key = format!("SG.{body22}.{sig43}");
+        let r = s.scan(&format!("SG = {key}\n"));
+        assert!(r.iter().any(|f| f.kind == "SENDGRID_KEY"));
     }
 
     #[test]

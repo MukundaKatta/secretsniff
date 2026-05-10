@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "secretsniff"
-version = "0.1.0"
+version = "0.1.1"
 description = "Source-code secret scanner. Find AWS keys, GitHub tokens, JWTs, and high-entropy strings before commit."
 authors = [{ name = "Mukunda Katta" }]
 license = "MIT OR Apache-2.0"

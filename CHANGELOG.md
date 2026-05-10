@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1] - 2026-05-10
+
+### Added
+- Four additional detectors for high-frequency LLM/SaaS leak surfaces:
+  - `OPENAI_KEY` — classic `sk-…` and project-scoped `sk-proj-…`.
+  - `ANTHROPIC_KEY` — `sk-ant-api03-…` and `sk-ant-sid01-…`.
+  - `TWILIO_AUTH_TOKEN` — `SK` + 32 hex chars.
+  - `SENDGRID_KEY` — `SG.<22>.<43>` fixed-shape keys.
+
 ## [0.1.0] - 2026-05-09
 
 ### Added
